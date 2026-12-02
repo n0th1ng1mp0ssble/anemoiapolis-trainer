@@ -1,0 +1,14 @@
+﻿# build output
+*.dll
+!dist/AnemoiaTrainer.dll
+bin/
+obj/
+# local tooling
+build/
+tools/
+tmpip/
+*.log
+# game files must never be committed
+UnityPlayer.dll
+Assembly-CSharp.dll
+BepInEx/core/
