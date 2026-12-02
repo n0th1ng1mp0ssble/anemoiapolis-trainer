@@ -136,24 +136,6 @@ namespace AnemoiaTrainer
             Graphics.Apply();
             LogLine("trainer ready, player=" + (Player != null ? PlayerTypeName : "none"));
 
-            // Independent heartbeat: if the component never receives Unity's
-            // Update (some BepInEx builds create objects before the player loop
-            // is live) this repeating invoke still drives the trainer.
-            try
-            {
-                CancelInvoke("Heartbeat");
-                InvokeRepeating("Heartbeat", 0.05f, 0.05f);
-            }
-            catch (Exception e)
-            {
-                LogLine("heartbeat setup failed: " + e.Message);
-            }
-        }
-
-        private void Heartbeat()
-        {
-            try { UpdateInner(); }
-            catch (Exception e) { LogOnce("Heartbeat", e); }
         }
 
         // ------------------------------------------------------------------
@@ -168,13 +150,58 @@ namespace AnemoiaTrainer
 
         private int _updateCalls;
 
+        private readonly System.Collections.Generic.List<Behaviour> _pausedInput = new System.Collections.Generic.List<Behaviour>();
+
         private void SetMenuOpen(bool open)
         {
             if (_menuOpen == open) return;
             _menuOpen = open;
-            if (open) MouseFreedom.Release();
-            else MouseFreedom.Restore();
+
+            if (open)
+            {
+                PausePlayerInput();
+                MouseFreedom.Release();
+            }
+            else
+            {
+                MouseFreedom.Restore();
+                ResumePlayerInput();
+            }
             LogLine(open ? "菜单已打开（鼠标已释放）" : "菜单已关闭（鼠标交还游戏）");
+        }
+
+        /// <summary>
+        /// While the menu is open the game must not keep re-locking the cursor or
+        /// reading mouse motion, otherwise the trainer and the player controller
+        /// fight over input and neither responds.
+        /// </summary>
+        private void PausePlayerInput()
+        {
+            _pausedInput.Clear();
+            var p = Player;
+            if (p == null) return;
+            foreach (var mb in p.GetComponents<Behaviour>())
+            {
+                if (mb == null || mb is TrainerRoot) continue;
+                string n = mb.GetType().Name;
+                if (n == "MouseLook" || n == "NewPlayerFPS" || n == "fpsCamera")
+                {
+                    if (mb.enabled)
+                    {
+                        mb.enabled = false;
+                        _pausedInput.Add(mb);
+                    }
+                }
+            }
+        }
+
+        private void ResumePlayerInput()
+        {
+            for (int i = 0; i < _pausedInput.Count; i++)
+            {
+                if (_pausedInput[i] != null) _pausedInput[i].enabled = true;
+            }
+            _pausedInput.Clear();
         }
 
         private void UpdateInner()
@@ -291,12 +318,24 @@ namespace AnemoiaTrainer
         // ------------------------------------------------------------------
         private void HandleHotkeys()
         {
-            // The game filters the F-row, so the primary menu key is Tab-like
-            // and everything else lives on letter keys.
-            if (Pressed(TrainerKey.KeyM)) SetMenuOpen(!_menuOpen);
-            if (Pressed(TrainerKey.KeyV)) _hudVisible = !_hudVisible;
+            if (Pressed(TrainerKey.F1)) SetMenuOpen(!_menuOpen);
+            if (Pressed(TrainerKey.F2)) _hudVisible = !_hudVisible;
             if (_menuOpen && Pressed(TrainerKey.Escape)) SetMenuOpen(false);
 
+            if (Pressed(TrainerKey.F3)) ToggleNoclip();
+            if (Pressed(TrainerKey.F4)) ToggleNoclip();
+            if (Pressed(TrainerKey.F5)) Movement.SavePosition();
+            if (Pressed(TrainerKey.F6)) Lights.SpawnPointLight();
+            if (Pressed(TrainerKey.F7)) Lights.SpawnFollowLight();
+            if (Pressed(TrainerKey.F8)) Spawner.CloneAimed();
+            if (Pressed(TrainerKey.F9)) Movement.LoadPosition();
+            if (Pressed(TrainerKey.F10)) Fun.ToggleChaos();
+            if (Pressed(TrainerKey.F11)) Spawner.DeleteLast();
+            if (Pressed(TrainerKey.F12)) Scenes.GoMainMenu();
+
+            // letter-key aliases so the trainer works even where the F row is
+            // filtered by the engine
+            if (Pressed(TrainerKey.KeyM)) SetMenuOpen(!_menuOpen);
             if (Pressed(TrainerKey.KeyF)) ToggleNoclip();
             if (Pressed(TrainerKey.KeyG)) Spawner.CloneAimed();
             if (Pressed(TrainerKey.KeyB)) Spawner.DeleteLast();
@@ -304,7 +343,6 @@ namespace AnemoiaTrainer
             if (Pressed(TrainerKey.KeyH)) Fun.ToggleChaos();
             if (Pressed(TrainerKey.KeyK)) Lights.SpawnPointLight();
             if (Pressed(TrainerKey.KeyJ)) Lights.SpawnFollowLight();
-
             if (Pressed(TrainerKey.KeyP)) Movement.SavePosition();
             if (Pressed(TrainerKey.KeyO)) Movement.LoadPosition();
 
