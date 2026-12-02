@@ -22,8 +22,8 @@ namespace AnemoiaTrainer
         {
             Add("title", "Anemoiapolis 修改器", "Anemoiapolis Trainer");
             Add("close", "关闭", "close");
-            Add("hud", "M 菜单  V HUD  F 穿墙  G 复制  B 删除  K 光源  H 混乱  N 主菜单",
-                        "M menu  V HUD  F noclip  G clone  B delete  K light  H chaos  N main menu");
+            Add("hud", "F1 菜单  F2 HUD  F3 穿墙  F8 复制  F10 混乱  F12 主菜单  (字母键 M/F/G/N 也可用)",
+                        "F1 menu  F2 HUD  F3 noclip  F8 clone  F10 chaos  F12 main menu  (M/F/G/N also work)");
             Add("scene", "场景", "Scene");
             Add("player", "玩家", "Player");
             Add("pos", "位置", "Pos");
@@ -41,8 +41,8 @@ namespace AnemoiaTrainer
             Add("tab.fun", "趣味", "Fun");
 
             // movement
-            Add("noclip.on", "开启穿墙/飞行 (F)", "Enable noclip/fly (F)");
-            Add("noclip.off", "关闭穿墙/飞行 (F)", "Disable noclip/fly (F)");
+            Add("noclip.on", "开启穿墙/飞行 (F3)", "Enable noclip/fly (F3)");
+            Add("noclip.off", "关闭穿墙/飞行 (F3)", "Disable noclip/fly (F3)");
             Add("fly.aim", "飞到准星前方", "Fly to crosshair");
             Add("speed", "移动速度", "Move speed");
             Add("speed.apply", "应用速度", "Apply speed");
